@@ -16,8 +16,8 @@ android {
         applicationId = "org.blckswan.art"
         minSdk = 26
         targetSdk = 36
-        versionCode = 52
-        versionName = "5.2.0"
+        versionCode = 60
+        versionName = "6.0.0"
     }
 
     buildFeatures {
@@ -56,8 +56,13 @@ val syncCanonicalArt by tasks.registering(org.gradle.api.tasks.Exec::class) {
     commandLine("python3", "../ci/sync_canonical_art.py")
 }
 
-tasks.matching { it.name == "preBuild" }.configureEach {
+val renderGallery by tasks.registering(org.gradle.api.tasks.Exec::class) {
     dependsOn(syncCanonicalArt)
+    workingDir(projectDir)
+    commandLine("python3", "../ci/render_gallery.py")
+}
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn(renderGallery)
 }
 
 dependencies {

@@ -64,11 +64,17 @@ jobs:
           fi
           printf 'sdk.dir=%s\n' "$ANDROID_SDK_ROOT" > local.properties
 
+      - name: Install rendering dependencies
+        run: |
+          python3 -m pip install Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-dejavu-core
+
       - name: Synchronize canonical artwork
         shell: bash
         run: python3 ci/sync_canonical_art.py
 
-      - name: Validate minimal canonical 41-work v5.2 gallery
+      - name: Validate expanded original-art gallery
         shell: bash
         run: |
           set -euo pipefail
@@ -77,7 +83,9 @@ jobs:
           from pathlib import Path
           data = json.loads(Path('app/src/main/assets/gallery_v4.json').read_text())
           works = data['works']
-          assert len(works) == 41, len(works)
+          assert len(works) >= 90, len(works)
+          assert sum(w["artType"] == "image" for w in works) == 42
+          assert len({w["id"] for w in works}) == len(works)
           work = next(w for w in works if w['id'] == 'git-log-graffiti')
           lines = work['art'].splitlines()
           assert len(lines) == 10, len(lines)
@@ -86,11 +94,11 @@ jobs:
           assert work['sourceUrl'].endswith('/ungtb10d_graffiti.md')
           assert all(w['title'] and w['meaning'] and w['what'] for w in works)
           PY
-          grep -q 'gallery-v52' app/src/main/java/org/blckswan/art/MainActivity.kt
+          grep -q 'gallery-v60' app/src/main/java/org/blckswan/art/MainActivity.kt
           grep -q 'cardAspect(work)' app/src/main/java/org/blckswan/art/MainActivity.kt
           grep -q 'work.id == "git-log-graffiti" -> 2.75f' app/src/main/java/org/blckswan/art/MainActivity.kt
           grep -q 'work.art.trimEnd()' app/src/main/java/org/blckswan/art/MainActivity.kt
-          grep -q 'versionName = "5.2.0"' app/build.gradle.kts
+          grep -q 'versionName = "6.0.0"' app/build.gradle.kts
           ! grep -q 'WebView' app/src/main/java/org/blckswan/art/MainActivity.kt
 
       - name: Compile release APK
@@ -103,7 +111,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: BLCKSWAN-KUNST-v5.2-compiler-log
+          name: BLCKSWAN-KUNST-v6.0-compiler-log
           path: ${{ runner.temp }}/gradle-build.log
           if-no-files-found: warn
           retention-days: 7
@@ -114,15 +122,15 @@ jobs:
           set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
-          cp "$APK" "$RUNNER_TEMP/BLCKSWAN-KUNST-v5.2.0.apk"
-          sha256sum "$RUNNER_TEMP/BLCKSWAN-KUNST-v5.2.0.apk" > "$RUNNER_TEMP/BLCKSWAN-KUNST-v5.2.0.apk.sha256"
+          cp "$APK" "$RUNNER_TEMP/BLCKSWAN-KUNST-v6.0.0.apk"
+          sha256sum "$RUNNER_TEMP/BLCKSWAN-KUNST-v6.0.0.apk" > "$RUNNER_TEMP/BLCKSWAN-KUNST-v6.0.0.apk.sha256"
 
       - name: Upload finished product
         uses: actions/upload-artifact@v4
         with:
-          name: BLCKSWAN-KUNST-v5.2.0
+          name: BLCKSWAN-KUNST-v6.0.0
           path: |
-            ${{ runner.temp }}/BLCKSWAN-KUNST-v5.2.0.apk
-            ${{ runner.temp }}/BLCKSWAN-KUNST-v5.2.0.apk.sha256
+            ${{ runner.temp }}/BLCKSWAN-KUNST-v6.0.0.apk
+            ${{ runner.temp }}/BLCKSWAN-KUNST-v6.0.0.apk.sha256
           if-no-files-found: error
           retention-days: 30

@@ -1,6 +1,11 @@
 package org.blckswan.art
 
 import android.content.Intent
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -109,7 +114,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(5, 5, 5)
         window.navigationBarColor = android.graphics.Color.rgb(5, 5, 5)
-        val works = runCatching(::loadWorks).getOrElse { emptyList() }
+        val works = runCatching(::loadWorks).getOrElse { emptyList() }.filter { it.artType == "image" || (it.artType == "text" && it.art.isNotBlank()) }
         setContent {
             MaterialTheme(
                 typography = MaterialTheme.typography.copy(
@@ -172,7 +177,7 @@ class MainActivity : ComponentActivity() {
 private fun GalleryApp(works: List<Work>, onOpenUrl: (String) -> Unit, onShare: (Work) -> Unit) {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     BackHandler(selected >= 0) { selected = -1 }
-    AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "gallery-v52") { index ->
+    AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "gallery-v60") { index ->
         if (index in works.indices) {
             DetailScreen(
                 work = works[index],
@@ -199,7 +204,7 @@ private fun GalleryHome(works: List<Work>, onSelect: (Int) -> Unit) {
         works.withIndex().filter { indexed ->
             val work = indexed.value
             val matchesChapter = chapter == "Alle" || work.chapter == chapter
-            val haystack = listOf(work.title, work.profile, work.repo, work.medium, work.chapter, work.what, work.meaning)
+            val haystack = listOf(work.title, work.profile, work.repo, work.medium, work.chapter, work.what, work.meaning, work.art)
                 .joinToString(" ").lowercase()
             matchesChapter && (query.isBlank() || haystack.contains(query.trim().lowercase()))
         }
@@ -243,7 +248,7 @@ private fun MinimalHeader(count: Int) {
 @Composable
 private fun IntroSearch(query: String, onQueryChange: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp)) {
-        Text("Se verket først.", color = Paper, style = MaterialTheme.typography.displayLarge)
+        Text("Digital arkeologi.", color = Paper, style = MaterialTheme.typography.displayLarge)
         Text("Forklaring, metode og opphav ligger bak hvert verk.", color = Grey, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 18.dp).background(Stage, RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 11.dp),
@@ -314,25 +319,29 @@ private fun ExhibitionItem(work: Work, position: Int, total: Int, onClick: () ->
 
 @Composable
 private fun ArtPreview(work: Work, modifier: Modifier = Modifier) {
-    Box(modifier.background(Stage), contentAlignment = Alignment.CenterStart) {
-        if (work.artType == "text" && work.art.isNotBlank()) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp)) {
-                val lines = remember(work.art) { work.art.lines() }
-                val widest = lines.maxOfOrNull { it.length }?.coerceAtLeast(1) ?: 1
-                val fitted = (maxWidth.value / (widest * 0.61f)).coerceIn(3.2f, 13f)
-                Text(
-                    text = work.art.trimEnd(),
-                    color = Paper,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = fitted.sp,
-                    lineHeight = (fitted * 1.10f).sp,
-                    softWrap = false,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.align(Alignment.CenterStart)
-                )
-            }
-        } else {
-            SourceStage(work)
+    RenderedArt(work, modifier)
+}
+
+@Composable
+private fun RenderedArt(work: Work, modifier: Modifier = Modifier, naturalSize: Boolean = false) {
+    val context = LocalContext.current
+    val bitmap = remember(work.id, context) {
+        runCatching {
+            val path = "rendered/${work.id}.png"
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.assets.open(path).use { BitmapFactory.decodeStream(it, null, bounds) }
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 3072) sample *= 2
+            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+            context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }?.asImageBitmap()
+        }.getOrNull()
+    }
+    if (bitmap != null) {
+        val sized = if (naturalSize) modifier.aspectRatio(bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1)) else modifier
+        Image(bitmap, contentDescription = work.title, modifier = sized.background(Stage), contentScale = ContentScale.Fit)
+    } else {
+        Box(modifier.background(Stage).heightIn(min = 90.dp), contentAlignment = Alignment.Center) {
+            Text("Bildefilen mangler: ${work.title}", color = Grey, modifier = Modifier.padding(16.dp))
         }
     }
 }
@@ -401,7 +410,7 @@ private fun DetailArt(work: Work) {
             }
         }
     } else {
-        ArtPreview(work, Modifier.fillMaxWidth().aspectRatio(1.05f))
+        RenderedArt(work, Modifier.fillMaxWidth(), naturalSize = true)
     }
 }
 
@@ -473,6 +482,7 @@ private fun EmptyState(message: String) {
 
 private fun cardAspect(work: Work): Float = when {
     work.id == "git-log-graffiti" -> 2.75f
+    work.artType == "image" -> 1.0f
     work.artType == "text" && work.art.lines().size <= 12 -> 2.05f
     work.artType == "text" -> 1.35f
     else -> 1.32f
