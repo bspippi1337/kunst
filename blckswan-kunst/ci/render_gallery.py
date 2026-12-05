@@ -16,8 +16,9 @@ for work in works:
     key = work["id"]
     assert re.fullmatch(r"[a-z0-9-]+", key), key
     typ, art = work["artType"], work.get("art", "")
-    if typ == "source" or (typ == "text" and not art.strip()):
-        continue
+    assert typ in {"text", "image"}, f"Source-only entry forbidden: {key}"
+    assert typ != "text" or art.strip(), f"Empty artwork: {key}"
+    assert work.get("sourceUrl", "").startswith("https://"), f"Missing provenance: {key}"
     target = out / (key + ".png")
     expected.add(target.name)
     if typ == "image":
@@ -28,7 +29,7 @@ for work in works:
         assert len(raw) == src["size"], key
         assert hashlib.sha1(("blob %d\0" % len(raw)).encode() + raw).hexdigest() == src["gitBlob"], key
         with Image.open(io.BytesIO(raw)) as original:
-            original.convert("RGB").save(target, "PNG")
+            original.convert("RGBA" if "A" in original.getbands() else "RGB").save(target, "PNG")
     elif typ == "text":
         lines = art.replace("\r\n", "\n").rstrip("\n").split("\n")
         lines = [line.replace("\t", "    ") for line in lines]
@@ -47,5 +48,6 @@ for work in works:
 for path in out.glob("*.png"):
     if path.name not in expected:
         path.unlink()
-assert len(expected) == len(list(out.glob("*.png")))
+assert len(expected) == len(works) == len(list(out.glob("*.png")))
+assert set(sources) == {w["id"] for w in works if w["artType"] == "image"}
 print(f"Rendered {len(expected)} offline works; {len(sources)} pinned originals")

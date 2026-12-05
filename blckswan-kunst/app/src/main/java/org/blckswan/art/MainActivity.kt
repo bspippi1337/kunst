@@ -3,6 +3,7 @@ package org.blckswan.art
 import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -114,7 +115,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(5, 5, 5)
         window.navigationBarColor = android.graphics.Color.rgb(5, 5, 5)
-        val works = runCatching(::loadWorks).getOrElse { emptyList() }.filter { it.artType == "image" || (it.artType == "text" && it.art.isNotBlank()) }
+        val works = runCatching(::loadWorks).getOrElse { emptyList() }
         setContent {
             MaterialTheme(
                 typography = MaterialTheme.typography.copy(
@@ -177,7 +178,7 @@ class MainActivity : ComponentActivity() {
 private fun GalleryApp(works: List<Work>, onOpenUrl: (String) -> Unit, onShare: (Work) -> Unit) {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     BackHandler(selected >= 0) { selected = -1 }
-    AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "gallery-v60") { index ->
+    AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "gallery-v61") { index ->
         if (index in works.indices) {
             DetailScreen(
                 work = works[index],
@@ -294,7 +295,7 @@ private fun ChapterStrip(chapters: List<String>, selected: String, onSelect: (St
 private fun CountLine(count: Int) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text("$count VERK", color = Quiet, style = MaterialTheme.typography.labelLarge)
-        Text("TRYKK FOR FORKLARING", color = Quiet, style = MaterialTheme.typography.labelLarge)
+        Text("TRYKK FOR HELE VERKET", color = Quiet, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -347,18 +348,6 @@ private fun RenderedArt(work: Work, modifier: Modifier = Modifier, naturalSize: 
 }
 
 @Composable
-private fun SourceStage(work: Work) {
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Text(work.visualType.uppercase(), color = Red, style = MaterialTheme.typography.labelLarge)
-        Column {
-            Text("\\$/", color = Paper.copy(alpha = 0.12f), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 76.sp)
-            Text(work.title, color = Paper, style = MaterialTheme.typography.headlineLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Text("${work.profile}/${work.repo}", color = Quiet, fontFamily = FontFamily.Monospace, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
-        }
-    }
-}
-
-@Composable
 private fun DetailScreen(
     work: Work,
     position: Int,
@@ -383,7 +372,8 @@ private fun DetailScreen(
                 IconButton(onClick = onShare) { Icon(Icons.Rounded.Share, "Del", tint = Paper) }
             }
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-                item { DetailArt(work) }
+                item { RenderedArt(work, Modifier.fillMaxWidth(), naturalSize = true) }
+                if (work.artType == "text") item { DetailArt(work) }
                 item { DetailCopy(work, onOpenUrl) }
                 item { BottomNavigation(onPrevious, onNext) }
             }
@@ -406,7 +396,7 @@ private fun DetailArt(work: Work) {
                 }
             }
             Box(Modifier.fillMaxSize().horizontalScroll(horizontal).verticalScroll(vertical).padding(16.dp), contentAlignment = Alignment.TopStart) {
-                Text(work.art.trimEnd(), color = Paper, fontFamily = FontFamily.Monospace, fontSize = fontSize.sp, lineHeight = (fontSize * 1.12f).sp, softWrap = false)
+                SelectionContainer { Text(work.art.trimEnd(), color = Paper, fontFamily = FontFamily.Monospace, fontSize = fontSize.sp, lineHeight = (fontSize * 1.12f).sp, softWrap = false) }
             }
         }
     } else {
@@ -429,7 +419,7 @@ private fun DetailCopy(work: Work, onOpenUrl: (String) -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(top = 24.dp).clickable { onOpenUrl(work.sourceUrl) }.padding(vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("ÅPNE ORIGINALKILDEN", color = Paper, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Text("KILDE / VALGFRI GITHUB-LENKE", color = Paper, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 Icon(Icons.Rounded.OpenInNew, null, tint = Paper)
             }
             HorizontalDivider(color = Hairline)

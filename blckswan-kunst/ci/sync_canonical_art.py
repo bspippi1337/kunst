@@ -52,7 +52,7 @@ for old, new in typography_replacements.items():
 required_renderer_markers = (
     'work.id == "git-log-graffiti" -> 2.75f',
     'work.art.trimEnd()',
-    'contentAlignment = Alignment.CenterStart',
+    'private fun RenderedArt(',
     'fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Black, fontSize = 40.sp',
 )
 for marker in required_renderer_markers:

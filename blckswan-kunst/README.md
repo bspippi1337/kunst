@@ -1,9 +1,3 @@
-# BLCKSWAN KUNST 6.0 · Digital arkeologi
+# BLCKSWAN KUNST 6.1
 
-Native Android museum. 75 displayable works in 93 catalog records; source-only records remain in the archive, not in the exhibition. Original text plates are committed as SVG. The build generates PNG plates and fetches the 42 pinned Monoblokken JPG originals, validates their Git blob hashes and embeds PNG copies. No network required in the app.
-
-## Build
-Install Python 3, Pillow, DejaVu Sans Mono and Android SDK 36; run `gradle assembleRelease` in this directory. Build requires network for original comic images and dependencies. Source-only records remain pending retrieval. Existing v4 text plates retain previous catalog provenance, not independently verified originals.
-
-## Provenance
-Source URLs for newly imported works point to immutable commits or blobs. Comic order follows the original README (30 panels + 12 alternatives). No automatic publication of arbitrary metadata or private data.
+Offline-first Android museum: 63 exhibition entries (20 original text works and 43 original image records). Each entry must have actual local artwork, plus an optional source URL. Text entries have selectable original text and SVG/PNG plates. Images are downloaded and blob-verified at build time, never at runtime. 30 legacy catalog records are preserved outside app assets in archive/pending-originals.json until full originals are located. No placeholders are admitted. Build requires Python 3, Pillow, DejaVu Sans Mono and Android SDK 36.
