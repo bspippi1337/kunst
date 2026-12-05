@@ -16,6 +16,8 @@ Git er ikke bare et sted å lagre kode. Det er en vegg, en notatbok, en tidsmask
 
 **BLCKSWAN KUNST** samler disse sporene i en selvstendig, native Android-utstilling. Her er GitHub kilden, ikke utstillingslokalet.
 
+> **6.1.1 · Pixel Grid:** Ny geometrisk ASCII/Unicode-renderer. Se [nyeste APK-bygg](https://github.com/bspippi1337/kunst/actions/workflows/build.yml). Lenken til 6.1.0 nedenfor er forrige verifiserte APK.
+
 ## Et museum, ikke en lenkesamling
 
 | Utstilling 6.1 | Antall |

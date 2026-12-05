@@ -2,7 +2,8 @@
 """Build actual offline PNG art from the catalog and pinned original image blobs."""
 import hashlib, io, json, re, urllib.request
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
+from terminal_grid import render_grid, write_svg
 
 root = Path(__file__).resolve().parents[1]
 assets = root / "app/src/main/assets"
@@ -10,7 +11,10 @@ out = assets / "rendered"
 out.mkdir(exist_ok=True)
 works = json.loads((assets / "gallery_v4.json").read_text(encoding="utf-8"))["works"]
 sources = json.loads((assets / "image_sources.json").read_text(encoding="utf-8"))
-font = ImageFont.truetype("DejaVuSansMono.ttf", 24)
+preview_dir = root.parent / "docs/previews"
+plates = assets / "plates"
+plates.mkdir(exist_ok=True)
+featured = {"git-log-graffiti", "hest", "todo-fuck-commit", "ormen-tunge"}
 expected = set()
 for work in works:
     key = work["id"]
@@ -31,16 +35,16 @@ for work in works:
         with Image.open(io.BytesIO(raw)) as original:
             original.convert("RGBA" if "A" in original.getbands() else "RGB").save(target, "PNG")
     elif typ == "text":
-        lines = art.replace("\r\n", "\n").rstrip("\n").split("\n")
-        lines = [line.replace("\t", "    ") for line in lines]
-        width = max(320, int(max(font.getlength(line.rstrip()) for line in lines)) + 64)
-        height = max(140, len(lines) * 30 + 64)
-        assert width * height < 100_000_000, key
-        im = Image.new("RGB", (width, height), "#09090a")
-        draw = ImageDraw.Draw(im)
-        for i, line in enumerate(lines):
-            draw.text((32, 32 + 30*i), line, font=font, fill="#f2f0eb")
-        im.save(target, "PNG")
+        # Featured PNGs are the exact same local files exhibited in README.
+        if key in featured:
+            with Image.open(preview_dir / (key + ".png")) as preview:
+                preview.load()
+                im = preview.copy()
+            assert im.size == render_grid(art).size, f"Preview geometry drift: {key}"
+        else:
+            im = render_grid(art)
+        write_svg(im, plates / (key + ".svg"))
+        im.resize((im.width * 2, im.height * 2), Image.Resampling.NEAREST).convert("RGB").save(target, "PNG")
     else:
         raise ValueError(typ)
     with Image.open(target) as rendered:

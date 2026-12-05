@@ -178,7 +178,7 @@ class MainActivity : ComponentActivity() {
 private fun GalleryApp(works: List<Work>, onOpenUrl: (String) -> Unit, onShare: (Work) -> Unit) {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     BackHandler(selected >= 0) { selected = -1 }
-    AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "gallery-v61") { index ->
+    AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "gallery-v611") { index ->
         if (index in works.indices) {
             DetailScreen(
                 work = works[index],
@@ -384,7 +384,7 @@ private fun DetailScreen(
 @Composable
 private fun DetailArt(work: Work) {
     if (work.artType == "text" && work.art.isNotBlank()) {
-        var fontSize by rememberSaveable(work.id) { mutableFloatStateOf(detailFont(work.art)) }
+        var fontSize by rememberSaveable(work.id) { mutableFloatStateOf(14f) }
         val horizontal = rememberScrollState()
         val vertical = rememberScrollState()
         Column(Modifier.fillMaxWidth().heightIn(min = 420.dp, max = 680.dp).background(Color.Black)) {
@@ -396,7 +396,7 @@ private fun DetailArt(work: Work) {
                 }
             }
             Box(Modifier.fillMaxSize().horizontalScroll(horizontal).verticalScroll(vertical).padding(16.dp), contentAlignment = Alignment.TopStart) {
-                SelectionContainer { Text(work.art.trimEnd(), color = Paper, fontFamily = FontFamily.Monospace, fontSize = fontSize.sp, lineHeight = (fontSize * 1.12f).sp, softWrap = false) }
+                SelectionContainer { Text(work.art.trimEnd(), color = Paper, fontFamily = FontFamily.Monospace, fontSize = fontSize.sp, lineHeight = fontSize.sp, softWrap = false) }
             }
         }
     } else {
