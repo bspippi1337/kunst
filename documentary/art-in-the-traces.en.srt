@@ -1,0 +1,231 @@
+1
+00:00:00,310 --> 00:00:01,980
+What if source code were not the only
+
+2
+00:00:02,160 --> 00:00:04,380
+thing worth preserving in a repository?
+
+3
+00:00:04,790 --> 00:00:07,610
+Art in the Traces explores Black Swan
+
+4
+00:00:07,790 --> 00:00:10,600
+Kunst, a digital museum where Git itself
+
+5
+00:00:11,000 --> 00:00:12,670
+becomes an artistic medium.
+
+6
+00:00:13,020 --> 00:00:15,040
+Here, the archive is part of the
+
+7
+00:00:15,090 --> 00:00:15,440
+artwork.
+
+8
+00:00:16,550 --> 00:00:18,880
+Hidden inside a dot file, a horse
+
+9
+00:00:19,060 --> 00:00:20,640
+emerges from ordinary keyboard
+
+10
+00:00:20,730 --> 00:00:21,590
+characters.
+
+11
+00:00:21,920 --> 00:00:24,670
+Above it, a Norwegian sentence declares:
+
+12
+00:00:24,950 --> 00:00:26,850
+life is literally and practically
+
+13
+00:00:27,110 --> 00:00:27,980
+fantastic.
+
+14
+00:00:28,370 --> 00:00:30,170
+The picture turns a small technical
+
+15
+00:00:30,300 --> 00:00:32,110
+hiding place into a gallery wall.
+
+16
+00:00:32,850 --> 00:00:34,880
+This block-letter commit transforms a
+
+17
+00:00:34,920 --> 00:00:37,380
+developer's familiar to-do list into an
+
+18
+00:00:37,430 --> 00:00:38,880
+irreverent protest.
+
+19
+00:00:39,280 --> 00:00:41,210
+A commit message normally explains a
+
+20
+00:00:41,250 --> 00:00:41,880
+change.
+
+21
+00:00:42,240 --> 00:00:44,300
+Here, its visual shape is the change.
+
+22
+00:00:45,100 --> 00:00:46,680
+Norwegian wordplay can resist
+
+23
+00:00:46,850 --> 00:00:47,670
+translation.
+
+24
+00:00:48,040 --> 00:00:49,690
+The tongue-worm ate a lung.
+
+25
+00:00:49,980 --> 00:00:51,780
+Kari the ant liked Mari.
+
+26
+00:00:52,050 --> 00:00:53,720
+The rhyming names and sounds make
+
+27
+00:00:53,810 --> 00:00:55,710
+nonsense into a tiny poem.
+
+28
+00:00:56,020 --> 00:00:58,400
+The original remains intact, alongside
+
+29
+00:00:58,490 --> 00:00:59,630
+its English interpretation.
+
+30
+00:01:00,380 --> 00:01:02,440
+Another fragment asks whether everything
+
+31
+00:01:02,490 --> 00:01:04,930
+is legal, or law is everything.
+
+32
+00:01:05,130 --> 00:01:07,210
+Anarchist becomes Antichrist.
+
+33
+00:01:07,620 --> 00:01:09,450
+The reversal plays with authority,
+
+34
+00:01:09,740 --> 00:01:12,070
+belief, and the unstable boundaries of
+
+35
+00:01:12,160 --> 00:01:12,330
+language.
+
+36
+00:01:13,250 --> 00:01:15,280
+In a message about copying a readme from
+
+37
+00:01:15,320 --> 00:01:17,870
+the future into the past, Git becomes an
+
+38
+00:01:17,960 --> 00:01:19,400
+imaginary time machine.
+
+39
+00:01:19,790 --> 00:01:21,370
+Version history is no longer simply
+
+40
+00:01:21,550 --> 00:01:22,540
+documentation.
+
+41
+00:01:22,910 --> 00:01:24,800
+It becomes the setting for a joke about
+
+42
+00:01:24,940 --> 00:01:25,200
+time.
+
+43
+00:01:25,820 --> 00:01:27,880
+Monoblokken turns software development
+
+44
+00:01:28,020 --> 00:01:29,300
+into a comic strip.
+
+45
+00:01:29,620 --> 00:01:31,600
+The human wants one usable block of
+
+46
+00:01:31,680 --> 00:01:34,410
+code; the machine struggles to deliver.
+
+47
+00:01:34,810 --> 00:01:36,350
+The repeated negotiation between
+
+48
+00:01:36,570 --> 00:01:39,030
+instruction and interpretation is itself
+
+49
+00:01:39,470 --> 00:01:39,780
+the subject.
+
+50
+00:01:41,140 --> 00:01:42,680
+The museum brings these fragments
+
+51
+00:01:42,810 --> 00:01:44,610
+together without replacing them with
+
+52
+00:01:44,660 --> 00:01:45,800
+invented artwork.
+
+53
+00:01:46,110 --> 00:01:48,660
+Original images, selectable text, and
+
+54
+00:01:48,710 --> 00:01:50,860
+source references allow the visitor to
+
+55
+00:01:50,950 --> 00:01:52,090
+examine the evidence.
+
+56
+00:01:52,530 --> 00:01:54,040
+Git is the canvas.
+
+57
+00:01:54,310 --> 00:01:56,050
+Commits are the brushstrokes.
+
+58
+00:01:56,330 --> 00:01:58,190
+The art lies in the traces.
