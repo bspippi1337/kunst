@@ -18,6 +18,12 @@ Git er ikke bare et sted å lagre kode. Det er en vegg, en notatbok, en tidsmask
 
 > **6.1.1 · Pixel Grid:** Ny geometrisk ASCII/Unicode-renderer. Se [nyeste APK-bygg](https://github.com/bspippi1337/kunst/actions/workflows/build.yml). Lenken til 6.1.0 nedenfor er forrige verifiserte APK.
 
+## ART IN THE TRACES | The hidden art of Git
+
+[Watch the English documentary at the museum](https://bspippi1337.github.io/kunst/#documentary) · 1:58 · English narration and captions.
+
+The finished film is archived under `documentary/` together with English subtitles and SHA-256. The Pages player uses the local MP4, not a temporary HeyGen stream.
+
 ## Nettutstilling
 
 **[Åpne BLCKSWAN KUNST på GitHub Pages](https://bspippi1337.github.io/kunst/)** · [Publiseringsstatus](https://github.com/bspippi1337/kunst/actions/workflows/pages.yml)
