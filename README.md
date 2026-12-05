@@ -1,14 +1,77 @@
-# BLCKSWAN KUNST · Digital arkeologi
+<p align="center">
+  <img src="blckswan-kunst/app/src/main/assets/brand/blckswan-wordmark.svg" alt="BLCKSWAN" width="380">
+</p>
 
-Native Android gallery: [blckswan-kunst](blckswan-kunst/). Version 6.0 adds SVG artwork plates, build-time offline PNGs, hidden commit art, and the complete Monoblokken sequence.
+<h1 align="center">K U N S T</h1>
+<p align="center"><strong>Et museum for kunsten som ikke ba om å bli funnet.</strong></p>
+<p align="center">DIGITAL ARKEOLOGI · ASCII · POESI · SATIRE · GIT SOM MEDIUM</p>
+<p align="center">
+  <a href="https://github.com/bspippi1337/kunst/actions/runs/47565481075"><strong>Android 6.1.0 – APK og SHA-256</strong></a> ·
+  <a href="https://github.com/bspippi1337/kunst/actions/workflows/build.yml">Byggestatus</a>
+</p>
 
-## Find the rest of the archive
+---
+
+Git er ikke bare et sted å lagre kode. Det er en vegg, en notatbok, en tidsmaskin og et arkiv over spor som ellers ville forsvunnet. Et dikt kan ligge i en commit-melding. Et terminalmaleri kan gjemme seg i en punktfil. En vits kan være selve navnet på en branch.
+
+**BLCKSWAN KUNST** samler disse sporene i en selvstendig, native Android-utstilling. Her er GitHub kilden, ikke utstillingslokalet.
+
+## Et museum, ikke en lenkesamling
+
+| Utstilling 6.1 | Antall |
+| --- | ---: |
+| Tekstverk med lokal originaltekst | 20 |
+| Originale bildeoppføringer | 43 |
+| Utstillingsoppføringer totalt | **63** |
+| Katalogposter som avventer originalmateriale | 30 |
+
+- Originaltekst kan leses og markeres i appen. ASCII og Unicode vises med monospace, i SVG- og PNG-utstillingskopier.
+- Originalbilder bygges inn i APK-en. Monoblokken vises i dokumentert rekkefølge: 30 hovedruter og 12 alternative ruter.
+- Søk, utstillingskategorier og navigasjon fungerer lokalt.
+- Kildelenker fører til originalfilen eller Git-historikken, men er aldri nødvendige for å se verket.
+- En tittel, beskrivelse, URL eller generisk illustrasjon alene er **ikke** et utstillingsverk.
+
+## Fra samlingen
+
+<p align="center"><img src="blckswan-kunst/app/src/main/assets/plates/git-log-graffiti.svg" alt="Git Log Graffiti, original tegnkomposisjon" width="860"></p>
+<p align="center"><em>Git Log Graffiti · ungtb10d</em></p>
+
+| Hest | TODO: FUCK |
+| :---: | :---: |
+| <img src="blckswan-kunst/app/src/main/assets/plates/hest.svg" alt="Hest, ASCII-kunst fra en skjult fil" width="340"> | <img src="blckswan-kunst/app/src/main/assets/plates/todo-fuck-commit.svg" alt="Unicode-graffiti fra en commit-melding" width="340"> |
+| Gjemt i `.hest` | Gjemt i commit-historikken |
+
+<p align="center"><img src="blckswan-kunst/app/src/main/assets/plates/ormen-tunge.svg" alt="Ormen Tunge, kort dikt fra commit-historikken" width="560"></p>
+<p align="center"><em>Ormen Tunge · et dikt bevart i Git</em></p>
+
+## Arkeologien fortsetter
+
+Utgangspunktet er kontoene `bspippi1337`, `ungtb10d`, `holdfastfasthold`, `blcksec`, `blckswan1337`, `jegerpippi`, `pippianders` og `anderspippi`. Flere aliaser kan legges til etter bekreftelse.
+
+Kartleggingsverktøyet undersøker offentlig repo-inventar, følgernettverk, alle tilgjengelige branches og tags, commit-meldinger, historiske filnavn og metadata. Funn vurderes før publisering. Følgerrelasjoner alene beviser ikke eierskap.
 
 ```sh
-# Optional: export GH_TOKEN from an authenticated GitHub CLI session.
 python3 tools/art_archaeology.py --deep
 ```
 
-The scanner enumerates public repositories and following/follower relationships for eight confirmed aliases, mirrors all reachable refs, and produces local candidates for commit art, hidden files, historical paths and metadata. Add confirmed aliases with `--owner USER`. Forks are skipped for deep scans unless `--include-forks` is set. Network neighbours are suggestions, never treated as verified aliases. Reports and mirrors are local only; review candidates before publication. Coverage and failures are recorded. Private repositories, deleted/unreachable history, and unattributed art require separate review.
+Bruk `--owner USER` for nye bekreftede aliaser og `--include-forks` ved behov. Et GitHub-token i `GH_TOKEN` er valgfritt. Rapporter, speil og kandidater lagres lokalt. Kartleggingen er ikke komplett; de 30 ventende postene ligger [utenfor appen](blckswan-kunst/archive/pending-originals.json), inntil originalmaterialet er lokalisert.
 
-[APK build and artifacts](https://github.com/bspippi1337/kunst/actions/workflows/build.yml)
+## Bygg og installer
+
+Den native appen ligger i [blckswan-kunst/](blckswan-kunst/). GitHub Actions bygger en debug-signert release-APK og publiserer SHA-256 sammen med den.
+
+**[Last ned byggartefakten for 6.1.0](https://github.com/bspippi1337/kunst/actions/runs/47565481075/artifacts/15952056822)** (ZIP med APK og SHA-256; GitHub kan kreve innlogging).
+
+For lokal bygging: JDK 17, Gradle 8.13, Android SDK 36, Python 3, Pillow og DejaVu Sans Mono.
+
+```sh
+python3 -m pip install Pillow
+cd blckswan-kunst
+gradle assembleRelease
+```
+
+Originalbilder hentes fra fastlåste Git-revisjoner under bygging, kontrolleres mot blob-hash og pakkes som PNG. Selve appen krever ikke GitHub eller nettverk for utstillingsvisning. Byggingen er verifisert i Actions; fysisk Android-testing er ikke dokumentert her.
+
+---
+
+<p align="center"><strong>GIT IS THE CANVAS. COMMITS ARE THE BRUSHSTROKES.</strong><br>BLCKSWAN KUNST · FWD FTW.</p>
