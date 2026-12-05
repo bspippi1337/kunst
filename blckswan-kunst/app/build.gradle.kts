@@ -16,8 +16,8 @@ android {
         applicationId = "org.blckswan.art"
         minSdk = 26
         targetSdk = 36
-        versionCode = 62
-        versionName = "6.1.1"
+        versionCode = 70
+        versionName = "7.0.0"
     }
 
     buildFeatures {

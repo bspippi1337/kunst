@@ -36,6 +36,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -80,11 +84,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
-private val Black = Color(0xFF050505)
+private val Black = Color(0xFF111110)
 private val Paper = Color(0xFFF2F0EB)
 private val Grey = Color(0xFFAAA7A2)
 private val Quiet = Color(0xFF6D6A70)
-private val Red = Color(0xFFD52549)
+private val Red = Color(0xFFE64C50)
 private val Hairline = Color(0xFF252527)
 private val Stage = Color(0xFF09090A)
 
@@ -107,7 +111,8 @@ private data class Work(
     val links: List<ArtLink>,
     val visualType: String,
     val artType: String,
-    val art: String
+    val art: String,
+    val english: String
 )
 
 class MainActivity : ComponentActivity() {
@@ -153,7 +158,7 @@ class MainActivity : ComponentActivity() {
                         item.getString("chapter"), item.getString("provenance"), item.getString("confidence"),
                         item.getString("what"), item.getString("meaning"), item.getString("how"),
                         item.getString("look"), item.optString("sourceUrl"), links,
-                        item.getString("visualType"), item.getString("artType"), item.optString("art")
+                        item.getString("visualType"), item.getString("artType"), item.optString("art"), item.optString("english")
                     )
                 )
             }
@@ -178,7 +183,7 @@ class MainActivity : ComponentActivity() {
 private fun GalleryApp(works: List<Work>, onOpenUrl: (String) -> Unit, onShare: (Work) -> Unit) {
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     BackHandler(selected >= 0) { selected = -1 }
-    AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "gallery-v611") { index ->
+    AnimatedContent(selected, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "gallery-v700") { index ->
         if (index in works.indices) {
             DetailScreen(
                 work = works[index],
@@ -205,27 +210,21 @@ private fun GalleryHome(works: List<Work>, onSelect: (Int) -> Unit) {
         works.withIndex().filter { indexed ->
             val work = indexed.value
             val matchesChapter = chapter == "Alle" || work.chapter == chapter
-            val haystack = listOf(work.title, work.profile, work.repo, work.medium, work.chapter, work.what, work.meaning, work.art)
+            val haystack = listOf(work.title, work.profile, work.repo, work.medium, work.chapter, work.what, work.meaning, work.art, work.english)
                 .joinToString(" ").lowercase()
             matchesChapter && (query.isBlank() || haystack.contains(query.trim().lowercase()))
         }
     }
 
     Surface(color = Black, modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            contentPadding = PaddingValues(bottom = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp)
-        ) {
-            item { MinimalHeader(works.size) }
-            item { IntroSearch(query, { query = it }) }
-            item { ChapterStrip(chapters, chapter) { chapter = it } }
-            item { CountLine(filtered.size) }
-            when {
-                works.isEmpty() -> item { EmptyState("Kunstarkivet kunne ikke åpnes.") }
-                filtered.isEmpty() -> item { EmptyState("Ingen verk passer søket.") }
-                else -> items(filtered, key = { it.value.id }) { indexed ->
-                    ExhibitionItem(indexed.value, indexed.index, works.size) { onSelect(indexed.index) }
-                }
+        LazyVerticalGrid(columns = GridCells.Adaptive(160.dp), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item(span = { GridItemSpan(maxLineSpan) }) { MinimalHeader(works.size) }
+            item(span = { GridItemSpan(maxLineSpan) }) { IntroSearch(query, { query = it }) }
+            item(span = { GridItemSpan(maxLineSpan) }) { ChapterStrip(chapters, chapter) { chapter = it } }
+            item(span = { GridItemSpan(maxLineSpan) }) { CountLine(filtered.size) }
+            item(span = { GridItemSpan(maxLineSpan) }) { FilmShelf() }
+            items(filtered, key = { it.value.id }) { indexed ->
+                ExhibitionItem(indexed.value, indexed.index, works.size) { onSelect(indexed.index) }
             }
         }
     }
@@ -241,7 +240,7 @@ private fun MinimalHeader(count: Int) {
         Spacer(Modifier.width(12.dp))
         Column {
             Text("BLCKSWAN KUNST", color = Paper, fontWeight = FontWeight.Black, fontSize = 16.sp, letterSpacing = 0.8.sp)
-            Text("$count VERK · OFFLINE", color = Quiet, style = MaterialTheme.typography.labelLarge)
+            Text("$count WORKS · OFFLINE", color = Quiet, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -249,8 +248,8 @@ private fun MinimalHeader(count: Int) {
 @Composable
 private fun IntroSearch(query: String, onQueryChange: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp)) {
-        Text("Digital arkeologi.", color = Paper, style = MaterialTheme.typography.displayLarge)
-        Text("Forklaring, metode og opphav ligger bak hvert verk.", color = Grey, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
+        Text("Art in the traces.", color = Paper, style = MaterialTheme.typography.displayLarge)
+        Text("An independent museum of Git, poetry and terminal art.", color = Grey, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 18.dp).background(Stage, RoundedCornerShape(12.dp)).padding(horizontal = 13.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -265,7 +264,7 @@ private fun IntroSearch(query: String, onQueryChange: (String) -> Unit) {
                 cursorBrush = SolidColor(Red),
                 modifier = Modifier.weight(1f),
                 decorationBox = { inner ->
-                    if (query.isBlank()) Text("Søk i samlingen", color = Quiet, fontSize = 15.sp)
+                    if (query.isBlank()) Text("Search the archive", color = Quiet, fontSize = 15.sp)
                     inner()
                 }
             )
@@ -295,7 +294,7 @@ private fun ChapterStrip(chapters: List<String>, selected: String, onSelect: (St
 private fun CountLine(count: Int) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text("$count VERK", color = Quiet, style = MaterialTheme.typography.labelLarge)
-        Text("TRYKK FOR HELE VERKET", color = Quiet, style = MaterialTheme.typography.labelLarge)
+        Text("EXPLORE THE ORIGINAL", color = Quiet, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -311,8 +310,8 @@ private fun ExhibitionItem(work: Work, position: Int, total: Int, onClick: () ->
                 Spacer(Modifier.width(12.dp))
                 Text(String.format("%02d / %02d", position + 1, total), color = Quiet, style = MaterialTheme.typography.labelLarge)
             }
-            Text(work.title, color = Paper, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 8.dp))
-            Text(shortSummary(work.what), color = Grey, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 7.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(work.title, color = Paper, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(shortSummary(work.english), color = Grey, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 7.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         HorizontalDivider(color = Hairline, modifier = Modifier.padding(horizontal = 18.dp))
     }
@@ -389,7 +388,7 @@ private fun DetailArt(work: Work) {
         val vertical = rememberScrollState()
         Column(Modifier.fillMaxWidth().heightIn(min = 420.dp, max = 680.dp).background(Color.Black)) {
             Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 5.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("ORIGINALFLATE", color = Quiet, style = MaterialTheme.typography.labelLarge)
+                Text("ORIGINAL TEXT", color = Quiet, style = MaterialTheme.typography.labelLarge)
                 Row {
                     IconButton(onClick = { fontSize = (fontSize - 1f).coerceAtLeast(4f) }) { Icon(Icons.Rounded.ZoomOut, "Mindre", tint = Paper) }
                     IconButton(onClick = { fontSize = (fontSize + 1f).coerceAtMost(24f) }) { Icon(Icons.Rounded.ZoomIn, "Større", tint = Paper) }
@@ -409,8 +408,9 @@ private fun DetailCopy(work: Work, onOpenUrl: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp)) {
         Text("${work.medium.uppercase()} · ${work.year}", color = Red, style = MaterialTheme.typography.labelLarge)
         Text(work.title, color = Paper, style = MaterialTheme.typography.displayLarge, modifier = Modifier.padding(top = 9.dp))
-        Text(work.what, color = Grey, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 14.dp))
-        Explanation("HVA BETYR DET?", work.meaning)
+        Text(work.english, color = Grey, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 14.dp))
+        Explanation("ENGLISH INTERPRETATION", work.english)
+        Explanation("ORIGINAL CURATOR NOTES", work.meaning)
         Explanation("HVORDAN ER DET LAGET?", work.how)
         Explanation("SE ETTER DETTE", work.look)
         Explanation("ARKIV OG OPPHAV", "Publisert av ${work.profile} i ${work.repo}. ${work.provenance}. Dokumentasjon: ${work.confidence}.")
@@ -419,7 +419,7 @@ private fun DetailCopy(work: Work, onOpenUrl: (String) -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(top = 24.dp).clickable { onOpenUrl(work.sourceUrl) }.padding(vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("KILDE / VALGFRI GITHUB-LENKE", color = Paper, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Text("SOURCE / OPTIONAL GITHUB LINK", color = Paper, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 Icon(Icons.Rounded.OpenInNew, null, tint = Paper)
             }
             HorizontalDivider(color = Hairline)
@@ -491,3 +491,14 @@ private fun detailFont(art: String): Float {
 }
 
 private fun shortSummary(text: String): String = text.split(Regex("(?<=[.!?])\\s+")).firstOrNull().orEmpty().ifBlank { text }
+
+@Composable
+private fun FilmShelf() {
+    val context = LocalContext.current
+    val film = remember { runCatching { JSONObject(context.assets.open("documentary.json").bufferedReader().use { it.readText() }).optString("url") }.getOrDefault("") }
+    if (film.startsWith("https://")) Column(Modifier.fillMaxWidth().background(Stage).clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(film))) }.padding(20.dp)) {
+        Text("ARCHIVE FILM / 001", color = Red, style = MaterialTheme.typography.labelLarge)
+        Text("Art in the traces", color = Paper, style = MaterialTheme.typography.headlineLarge)
+        Text("Watch the English documentary", color = Grey)
+    }
+}
