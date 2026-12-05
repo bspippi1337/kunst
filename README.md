@@ -33,15 +33,18 @@ Git er ikke bare et sted å lagre kode. Det er en vegg, en notatbok, en tidsmask
 
 ## Fra samlingen
 
-<p align="center"><img src="blckswan-kunst/app/src/main/assets/plates/git-log-graffiti.svg" alt="Git Log Graffiti, original tegnkomposisjon" width="860"></p>
+Originale tegnkomposisjoner tegnes i et fast pikselrutenett, uten fontfallback, mellomrom mellom blokker eller kunstig linjeavstand. PNG-visningene nedenfor er lokale, og kildeformatet er bevart i arkivet.
+
+<p align="center"><img src="docs/previews/git-log-graffiti.png" alt="Git Log Graffiti, original tegnkomposisjon" width="744"></p>
 <p align="center"><em>Git Log Graffiti · ungtb10d</em></p>
 
-| Hest | TODO: FUCK |
-| :---: | :---: |
-| <img src="blckswan-kunst/app/src/main/assets/plates/hest.svg" alt="Hest, ASCII-kunst fra en skjult fil" width="340"> | <img src="blckswan-kunst/app/src/main/assets/plates/todo-fuck-commit.svg" alt="Unicode-graffiti fra en commit-melding" width="340"> |
-| Gjemt i `.hest` | Gjemt i commit-historikken |
+<p align="center"><img src="docs/previews/hest.png" alt="Hest, ASCII-kunst fra en skjult fil" width="504"></p>
+<p align="center"><em>Hest · skjult i .hest</em></p>
 
-<p align="center"><img src="blckswan-kunst/app/src/main/assets/plates/ormen-tunge.svg" alt="Ormen Tunge, kort dikt fra commit-historikken" width="560"></p>
+<p align="center"><img src="docs/previews/todo-fuck-commit.png" alt="TODO: FUCK, Unicode-graffiti" width="336"></p>
+<p align="center"><em>TODO: FUCK · commit-kunst</em></p>
+
+<p align="center"><img src="docs/previews/ormen-tunge.png" alt="Ormen Tunge, kort dikt fra commit-historikken" width="232"></p>
 <p align="center"><em>Ormen Tunge · et dikt bevart i Git</em></p>
 
 ## Arkeologien fortsetter
